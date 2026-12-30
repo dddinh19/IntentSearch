@@ -5,7 +5,7 @@ The portfolio result now uses the official [Amazon ESCI Shopping Queries Dataset
 
 ## Reproduce
 
-From the workspace root, create a separate Python 3.11 environment:
+Run these commands from the repository root with Python 3.11.
 
 ```sh
 python3.11 -m venv .venv-esci
@@ -17,7 +17,7 @@ curl -fL https://media.githubusercontent.com/media/amazon-science/esci-data/main
 .venv-esci/bin/python -m IntentSearch.cross_encoder_benchmark
 ```
 
-The local run used compatible dependencies in an isolated virtual environment; existing projects' environments were preserved. Frozen embedding models download public weights on the first run, then are saved locally. Artifacts use joblib; load only locally generated/trusted artifacts. Raw data, checkpoints and model artifacts are deliberately excluded from source control.
+Frozen embedding models download public weights on the first run, then are saved locally. Artifacts use joblib; load only locally generated/trusted artifacts. Raw data, checkpoints and model artifacts are deliberately excluded from source control.
 
 ## Evaluation design
 
@@ -39,14 +39,15 @@ The local run used compatible dependencies in an isolated virtual environment; e
 
 The CLI and local API use the validated model and catalog, not the synthetic demo. The browser app is optional, no paid service required.
 
-See `outputs/esci_v1/REPORT.md`, `metrics.json`, `validation_selection.json`, `validation_per_query.csv`, `test_per_query.csv`, `cross_metrics.json`, `split_manifest.json`, and `audit.json`. Exact input hashes and the source hash are preserved in metrics.json. The first-stage result is copied below; the final cross-encoder decision is documented separately.
-# IntentSearch real ESCI evaluation
+In `IntentSearch/outputs/esci_v1/`, see `REPORT.md`, `metrics.json`, `validation_selection.json`, `validation_per_query.csv`, `test_per_query.csv`, `cross_metrics.json`, `split_manifest.json`, and `audit.json`. Exact input hashes and the source hash are preserved in metrics.json. The first-stage result is copied below; the final cross-encoder decision is documented separately.
+
+## First-stage evaluation
 
 Official Amazon Shopping Queries Task 1, US English. Query-level splits; bounded sample and judged-product union catalog. NDCG@10 uses direct ESCI gains 1, .1, .01, 0; excludes zero-gain queries.
 
-{'source': 'amazon-science/esci-data official parquet; Task 1 small_version==1, locale us', 'scope': 'judged union of selected query groups', 'counts': {'train': 1200, 'validation': 300, 'test': 500}, 'products': 38757, 'judgments': {'train': 24062, 'validation': 5699, 'test': 10107}, 'labels': {'E': 17140, 'S': 14258, 'I': 6726, 'C': 1744}}
+The study includes 24,062 training, 5,699 validation and 10,107 test judgments.
 
-Frozen validation choice: **['linear', 'hybrid', 200]**.
+Validation selected the linear ranker after hybrid retrieval with 200 candidates.
 
 | Method | Validation judged NDCG@10 | Test judged NDCG@10 | Paired improvement vs BM25 (95% interval) |
 |---|---:|---:|---|
